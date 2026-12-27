@@ -1,0 +1,11 @@
+# Escludo le librerie: si ricreano con "npm install"
+node_modules/
+
+# Escludo le password e i dati di connessione
+.env
+
+# Escludo i report generati dai test
+coverage/
+
+# Escludo i file di log
+*.log
