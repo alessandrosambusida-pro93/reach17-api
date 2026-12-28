@@ -4,6 +4,10 @@ const inUseResponse = [
   409,
   "Non posso cancellare l'elemento perché è usato da altri dati",
 ];
+const missingReferenceResponse = [
+  400,
+  'Un elemento collegato non esiste: controlla gli id inviati',
+];
 
 // Associo i codici di errore del database a una risposta comprensibile
 const databaseErrors = {
@@ -11,6 +15,8 @@ const databaseErrors = {
   // MySQL usa uno dei due codici in base ai permessi dell'utente
   ER_ROW_IS_REFERENCED: inUseResponse,
   ER_ROW_IS_REFERENCED_2: inUseResponse,
+  ER_NO_REFERENCED_ROW: missingReferenceResponse,
+  ER_NO_REFERENCED_ROW_2: missingReferenceResponse,
   ECONNREFUSED: [503, 'Database non disponibile: riprova tra poco'],
 };
 

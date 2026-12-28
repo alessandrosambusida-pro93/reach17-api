@@ -3,12 +3,15 @@ import { HttpError } from '../errors/HttpError.js';
 // Uso lo stesso limite delle colonne INT UNSIGNED del database
 const MAX_ID = 4294967295;
 
-// Accetto solo numeri interi positivi scritti con cifre normali
-export function parseId(value) {
+// Accetto solo numeri interi positivi e indico quale campo è sbagliato
+export function parseId(value, fieldName = 'id') {
   const id = Number(value);
 
   if (!/^[1-9]\d*$/.test(String(value)) || id > MAX_ID) {
-    throw new HttpError(400, "L'id deve essere un numero intero positivo");
+    throw new HttpError(
+      400,
+      `Il valore di ${fieldName} deve essere un numero intero positivo`,
+    );
   }
   return id;
 }
