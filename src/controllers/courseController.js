@@ -50,3 +50,39 @@ export async function deleteCourse(req, res) {
   }
   res.status(204).end();
 }
+
+// Leggo dall'indirizzo gli id del corso e dell'ateneo
+function parseCourseUniversityIds(params) {
+  return {
+    courseId: parseId(params.id),
+    universityId: parseId(params.universityId, 'universityId'),
+  };
+}
+
+// Associo il corso all'ateneo oppure rispondo 404 se uno dei due non esiste
+export async function addCourseUniversity(req, res) {
+  const { courseId, universityId } = parseCourseUniversityIds(req.params);
+
+  const isAdded = await courseService.addUniversityToCourse(
+    courseId,
+    universityId,
+  );
+  if (!isAdded) {
+    throw new HttpError(404, 'Corso o ateneo non trovato');
+  }
+  res.status(204).end();
+}
+
+// Tolgo il corso dall'ateneo oppure rispondo 404 se non erano associati
+export async function removeCourseUniversity(req, res) {
+  const { courseId, universityId } = parseCourseUniversityIds(req.params);
+
+  const isRemoved = await courseService.removeUniversityFromCourse(
+    courseId,
+    universityId,
+  );
+  if (!isRemoved) {
+    throw new HttpError(404, 'Il corso non è associato a questo ateneo');
+  }
+  res.status(204).end();
+}

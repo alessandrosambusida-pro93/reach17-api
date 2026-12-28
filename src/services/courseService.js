@@ -1,5 +1,7 @@
 import { pool } from '../config/database.js';
 
+import { isMissingReferenceError } from '../errors/databaseErrors.js';
+
 // Trasformo una riga del database nel formato che mostro all'esterno
 function toCourse(row) {
   return {
@@ -41,5 +43,33 @@ export async function updateCourse(id, { name, courseTypeId }) {
 // Cancello un corso e indico se esisteva: MySQL elimina anche i suoi collegamenti
 export async function deleteCourse(id) {
   const [result] = await pool.execute('DELETE FROM courses WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
+// Associo un corso a un ateneo e indico se esistono entrambi
+export async function addUniversityToCourse(courseId, universityId) {
+  try {
+    // Se l'associazione c'è già, la lascio com'è invece di generare un errore
+    await pool.execute(
+      `INSERT INTO course_universities (course_id, university_id)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE course_id = course_id`,
+      [courseId, universityId],
+    );
+    return true;
+  } catch (error) {
+    if (isMissingReferenceError(error)) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+// Tolgo un corso da un ateneo e indico se erano associati
+export async function removeUniversityFromCourse(courseId, universityId) {
+  const [result] = await pool.execute(
+    'DELETE FROM course_universities WHERE course_id = ? AND university_id = ?',
+    [courseId, universityId],
+  );
   return result.affectedRows > 0;
 }

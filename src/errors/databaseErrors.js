@@ -25,3 +25,8 @@ export function translateDatabaseError(error) {
   const knownError = databaseErrors[error.code];
   return knownError ? new HttpError(...knownError) : error;
 }
+
+// Riconosco quando MySQL rifiuta un collegamento verso un id che non esiste
+export function isMissingReferenceError(error) {
+  return databaseErrors[error.code] === missingReferenceResponse;
+}
