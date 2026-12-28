@@ -1,3 +1,4 @@
+import { translateDatabaseError } from '../errors/databaseErrors.js';
 import { HttpError } from '../errors/HttpError.js';
 
 // Traduco gli errori che Express genera quando legge il JSON
@@ -30,12 +31,14 @@ export function errorHandler(error, req, res, next) {
     return;
   }
 
-  const status = error.status ?? 500;
+  // Traduco gli errori del database, per esempio un nome duplicato
+  const publicError = translateDatabaseError(error);
+  const status = publicError.status ?? 500;
 
   // Registro i dettagli solo nel terminale, dove li vedo soltanto io
   if (status >= 500) {
     console.error(error);
   }
 
-  res.status(status).json({ error: getPublicMessage(error, status) });
+  res.status(status).json({ error: getPublicMessage(publicError, status) });
 }

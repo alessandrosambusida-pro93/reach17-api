@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { rateLimiter } from './middlewares/rateLimiter.js';
+import { courseTypeRouter } from './routes/courseTypeRoutes.js';
 
 export const app = express();
 
@@ -17,6 +18,9 @@ app.use(express.json({ limit: '10kb' }));
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+// Collego le rotte delle tipologie di corso
+app.use('/course-types', courseTypeRouter);
 
 // Gestisco gli errori per ultimi, dopo tutte le rotte
 app.use(notFoundHandler);
