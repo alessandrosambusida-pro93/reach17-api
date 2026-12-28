@@ -2,6 +2,7 @@ import express from 'express';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { rateLimiter } from './middlewares/rateLimiter.js';
 import { courseTypeRouter } from './routes/courseTypeRoutes.js';
+import { universityRouter } from './routes/universityRoutes.js';
 
 export const app = express();
 
@@ -21,6 +22,9 @@ app.get('/health', (req, res) => {
 
 // Collego le rotte delle tipologie di corso
 app.use('/course-types', courseTypeRouter);
+
+// Collego le rotte degli atenei
+app.use('/universities', universityRouter);
 
 // Gestisco gli errori per ultimi, dopo tutte le rotte
 app.use(notFoundHandler);
