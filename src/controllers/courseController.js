@@ -1,6 +1,12 @@
 import { HttpError } from '../errors/HttpError.js';
 import * as courseService from '../services/courseService.js';
-import { parseId, parseName } from '../validators/requestValidators.js';
+import { toPage } from '../utils/pagination.js';
+import {
+  parseFilter,
+  parseId,
+  parseName,
+  parsePagination,
+} from '../validators/requestValidators.js';
 
 // Uso lo stesso limite della colonna name nel database
 const NAME_MAX_LENGTH = 150;
@@ -14,10 +20,16 @@ function parseCourse(body) {
   };
 }
 
-// Rispondo con l'elenco dei corsi
+// Rispondo con una pagina di corsi, filtrati per nome e tipologia se richiesto
 export async function listCourses(req, res) {
-  const courses = await courseService.findCourses();
-  res.status(200).json(courses);
+  const pagination = parsePagination(req.query);
+  const filters = {
+    name: parseFilter(req.query.name, 'name'),
+    type: parseFilter(req.query.type, 'type'),
+  };
+
+  const result = await courseService.findCourses(filters, pagination);
+  res.status(200).json(toPage(result, pagination));
 }
 
 // Controllo i dati, creo il corso e rispondo 201

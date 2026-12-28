@@ -2,6 +2,8 @@ import { HttpError } from '../errors/HttpError.js';
 
 // Uso lo stesso limite delle colonne INT UNSIGNED del database
 const MAX_ID = 4294967295;
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
 
 // Accetto solo numeri interi positivi e indico quale campo è sbagliato
 export function parseId(value, fieldName = 'id') {
@@ -34,4 +36,32 @@ export function parseName(value, maxLength) {
     );
   }
   return name;
+}
+
+// Leggo un filtro facoltativo: se manca o è vuoto, non lo applico
+export function parseFilter(value, fieldName) {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'string') {
+    throw new HttpError(
+      400,
+      `Il filtro ${fieldName} va indicato una sola volta`,
+    );
+  }
+  return value.trim() || undefined;
+}
+
+// Leggo la pagina richiesta e quanti elementi mostrare, con valori predefiniti
+export function parsePagination(query) {
+  const page = parseId(query.page ?? 1, 'page');
+  const limit = parseId(query.limit ?? DEFAULT_LIMIT, 'limit');
+
+  if (limit > MAX_LIMIT) {
+    throw new HttpError(
+      400,
+      `Il valore di limit può essere al massimo ${MAX_LIMIT}`,
+    );
+  }
+  return { page, limit };
 }

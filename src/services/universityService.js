@@ -1,11 +1,16 @@
 import { pool } from '../config/database.js';
+import { toLimitAndOffset } from '../utils/pagination.js';
 
-// Leggo tutti gli atenei in ordine alfabetico
-export async function findUniversities() {
+// Leggo una pagina di atenei in ordine alfabetico e il totale
+export async function findUniversities(pagination) {
   const [rows] = await pool.execute(
-    'SELECT id, name FROM universities ORDER BY name',
+    'SELECT id, name FROM universities ORDER BY name LIMIT ? OFFSET ?',
+    toLimitAndOffset(pagination),
   );
-  return rows;
+  const [[{ total }]] = await pool.execute(
+    'SELECT COUNT(*) AS total FROM universities',
+  );
+  return { rows, total };
 }
 
 // Inserisco un ateneo e restituisco anche l'id assegnato da MySQL

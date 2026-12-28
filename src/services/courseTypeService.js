@@ -1,11 +1,16 @@
 import { pool } from '../config/database.js';
+import { toLimitAndOffset } from '../utils/pagination.js';
 
-// Leggo tutte le tipologie in ordine alfabetico
-export async function findCourseTypes() {
+// Leggo una pagina di tipologie in ordine alfabetico e il totale
+export async function findCourseTypes(pagination) {
   const [rows] = await pool.execute(
-    'SELECT id, name FROM course_types ORDER BY name',
+    'SELECT id, name FROM course_types ORDER BY name LIMIT ? OFFSET ?',
+    toLimitAndOffset(pagination),
   );
-  return rows;
+  const [[{ total }]] = await pool.execute(
+    'SELECT COUNT(*) AS total FROM course_types',
+  );
+  return { rows, total };
 }
 
 // Inserisco una tipologia e restituisco anche l'id assegnato da MySQL

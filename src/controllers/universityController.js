@@ -1,15 +1,22 @@
 import { HttpError } from '../errors/HttpError.js';
 import * as universityService from '../services/universityService.js';
-import { parseId, parseName } from '../validators/requestValidators.js';
+import { toPage } from '../utils/pagination.js';
+import {
+  parseId,
+  parseName,
+  parsePagination,
+} from '../validators/requestValidators.js';
 
 // Uso lo stesso limite della colonna name nel database
 const NAME_MAX_LENGTH = 150;
 const NOT_FOUND_MESSAGE = 'Ateneo non trovato';
 
-// Rispondo con l'elenco degli atenei
+// Rispondo con una pagina dell'elenco degli atenei
 export async function listUniversities(req, res) {
-  const universities = await universityService.findUniversities();
-  res.status(200).json(universities);
+  const pagination = parsePagination(req.query);
+
+  const result = await universityService.findUniversities(pagination);
+  res.status(200).json(toPage(result, pagination));
 }
 
 // Controllo il nome, creo l'ateneo e rispondo 201

@@ -1,17 +1,23 @@
 import { HttpError } from '../errors/HttpError.js';
 import * as courseTypeService from '../services/courseTypeService.js';
-import { parseId, parseName } from '../validators/requestValidators.js';
+import { toPage } from '../utils/pagination.js';
+import {
+  parseId,
+  parseName,
+  parsePagination,
+} from '../validators/requestValidators.js';
 
 // Uso lo stesso limite della colonna name nel database
 const NAME_MAX_LENGTH = 100;
 const NOT_FOUND_MESSAGE = 'Tipologia di corso non trovata';
 
-// Rispondo con l'elenco delle tipologie
+// Rispondo con una pagina dell'elenco delle tipologie
 export async function listCourseTypes(req, res) {
-  const courseTypes = await courseTypeService.findCourseTypes();
-  res.status(200).json(courseTypes);
-}
+  const pagination = parsePagination(req.query);
 
+  const result = await courseTypeService.findCourseTypes(pagination);
+  res.status(200).json(toPage(result, pagination));
+}
 // Controllo il nome, creo la tipologia e rispondo 201
 export async function createCourseType(req, res) {
   const name = parseName(req.body?.name, NAME_MAX_LENGTH);
