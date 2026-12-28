@@ -1,0 +1,38 @@
+name: Controlli automatici
+
+# Avvio i controlli a ogni push su main e a ogni pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Permetto solo la lettura del codice, perché non serve altro
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Provo la versione minima di Node.js che dichiaro e quella che uso io
+    strategy:
+      matrix:
+        node-version: [22, 26]
+
+    steps:
+      # Scarico il codice del progetto
+      - uses: actions/checkout@v7
+
+      # Preparo Node.js e conservo i pacchetti per i controlli successivi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      # Installo le versioni esatte scritte in package-lock.json
+      - run: npm ci
+
+      # Controllo errori, stile e comportamento delle API
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
